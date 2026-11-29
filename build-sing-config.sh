@@ -15,10 +15,24 @@ cd "$BIN"
 
 TEMP=$(mktemp -d "${RUNNER_TEMP:-/tmp}/sing-config.XXXXXXXX")
 trap 'rm -rf "$TEMP"' EXIT
-cp config/iphone/* "$TEMP"
-sed -i'' "s|\$TOKEN|$TOKEN|g" "$TEMP"/*
-cp private/config.json "$TEMP/zoo.json"
-sing-box merge -C "$TEMP" "$TEMP/merged.tmp"
-./copy-config.py <"$TEMP/merged.tmp" >private/config-iphone.json
 
-cat private/config-iphone.json | ./prune-config.py >private/config-appletv.json
+mkdir -p "$TEMP/apple"
+cp config/apple/*.json "$TEMP/apple/"
+sed -i'' "s|\$TOKEN|$TOKEN|g" "$TEMP/apple"/*.json
+cp private/config.json "$TEMP/apple/zoo.json"
+sing-box merge -C "$TEMP/apple" "$TEMP/merged.tmp"
+./copy-config.py <"$TEMP/merged.tmp" >"$TEMP/base.json"
+
+shopt -s nullglob
+iphone_files=(config/iphone/*.json)
+if (( ${#iphone_files[@]} > 0 )); then
+    mkdir -p "$TEMP/iphone"
+    cp "${iphone_files[@]}" "$TEMP/iphone/"
+    sed -i'' "s|\$TOKEN|$TOKEN|g" "$TEMP/iphone"/*.json
+    cp "$TEMP/base.json" "$TEMP/iphone/zzz-base.json"
+    sing-box merge -C "$TEMP/iphone" private/config-iphone.json
+else
+    cp "$TEMP/base.json" private/config-iphone.json
+fi
+
+./prune-config.py <"$TEMP/base.json" >private/config-appletv.json

@@ -45,7 +45,8 @@ sing-box 规则集生成工具，基于 [Loyalsoldier/v2ray-rules-dat](https://g
 
 ```
 config/         # 订阅配置（config.json 定义数据源）
-  iphone/       # iPhone 专用配置片段
+  apple/        # iPhone 与 Apple TV 共享配置片段
+  iphone/       # iPhone 专属叠加配置片段（合并在公共底座之前）
 config/config.json # 订阅列表（ConfigFile 格式，含 name/cost/format/sort/emby）
 dat/            # v2ray 原始 geo 数据（geoip.dat / geosite.dat）
 preflight/      # 预处理脚本及 saved-countries.json（节点国家缓存）

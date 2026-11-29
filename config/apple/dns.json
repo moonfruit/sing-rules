@@ -11,7 +11,7 @@
       { "tag": "dns-fakeip", "type": "fakeip", "inet4_range": "22.0.0.0/8" }
     ],
     "rules": [
-      { "rule_set": "Home", "server": "dns-home" },
+      { "rule_set": "HomeInside", "server": "dns-home" },
       { "rule_set": "Lan", "action": "predefined", "rcode": "NXDOMAIN" },
       { "domain_suffix": [".server.gingkoo", ".gingkoo.internal"], "server": "dns-gingkoo" },
       {

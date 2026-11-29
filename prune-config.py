@@ -2,7 +2,7 @@
 """从标准输入读取 sing-box 配置 JSON，裁剪 rule_set / rules / outbounds 后写入标准输出。
 
 保留的 rule_set:
-  Direct, DoH, FakeIpBypass, GFW, GeoIP@CN, GeoSites@!CN, GeoSites@CN, Home, Lan,
+  Direct, DoH, FakeIpBypass, GFW, GeoIP@CN, GeoSites@!CN, GeoSites@CN, HomeInside, Lan,
   Private, Proxy
 
 处理流程:
@@ -34,7 +34,7 @@ KEEP_RULE_SETS = {
     "GeoIP@CN",
     "GeoSites@!CN",
     "GeoSites@CN",
-    "Home",
+    "HomeInside",
     "Lan",
     "Private",
     "Proxy",

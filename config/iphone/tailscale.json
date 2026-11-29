@@ -1,0 +1,43 @@
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "endpoints": [
+    {
+      "type": "tailscale",
+      "tag": "tailscale-ep",
+      "hostname": "moons-iphone-sing-box",
+      "accept_routes": true
+    }
+  ],
+  "dns": {
+    "servers": [
+      {
+        "tag": "dns-tailscale",
+        "type": "tailscale",
+        "endpoint": "tailscale-ep"
+      },
+      {
+        "tag": "dns-home-tailnet",
+        "type": "udp",
+        "server": "192.168.50.1",
+        "server_port": 1053,
+        "detour": "tailscale-ep"
+      }
+    ],
+    "rules": [
+      { "preferred_by": "dns-tailscale", "server": "dns-tailscale" },
+      { "rule_set": "HomeOutside", "server": "dns-home-tailnet" }
+    ]
+  },
+  "route": {
+    "rules": [
+      { "rule_set": "HomeDomains", "action": "resolve" },
+      {
+        "rule_set": "HomeNetwork",
+        "default_interface_address": ["192.168.50.0/24"],
+        "outbound": "DIRECT"
+      },
+      { "rule_set": "HomeNetwork", "outbound": "tailscale-ep" },
+      { "preferred_by": "tailscale-ep", "outbound": "tailscale-ep" }
+    ]
+  }
+}

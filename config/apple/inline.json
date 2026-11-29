@@ -1,0 +1,21 @@
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "route": {
+    "rule_set": [
+      {
+        "type": "inline",
+        "tag": "HomeInside",
+        "rules": [
+          {
+            "type": "logical",
+            "mode": "and",
+            "rules": [
+              { "domain_suffix": [".lan", ".home.arpa"] },
+              { "default_interface_address": ["192.168.50.0/24"] }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

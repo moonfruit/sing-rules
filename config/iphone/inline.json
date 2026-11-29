@@ -4,12 +4,25 @@
     "rule_set": [
       {
         "type": "inline",
-        "tag": "Home",
+        "tag": "HomeDomains",
+        "rules": [{ "domain_suffix": [".lan", ".home.arpa"] }]
+      },
+      {
+        "type": "inline",
+        "tag": "HomeNetwork",
+        "rules": [{ "ip_cidr": ["192.168.50.0/24"] }]
+      },
+      {
+        "type": "inline",
+        "tag": "HomeOutside",
         "rules": [
           {
             "type": "logical",
             "mode": "and",
-            "rules": [{ "domain_suffix": [".lan", ".home.arpa"] }, { "default_interface_address": ["192.168.50.0/24"] }]
+            "rules": [
+              { "domain_suffix": [".lan", ".home.arpa"] },
+              { "default_interface_address": ["192.168.50.0/24"], "invert": true }
+            ]
           }
         ]
       }
