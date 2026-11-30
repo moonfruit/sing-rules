@@ -5,7 +5,8 @@
       "type": "tailscale",
       "tag": "tailscale-ep",
       "hostname": "moons-iphone-sing-box",
-      "accept_routes": true
+      "accept_routes": true,
+      "on_demand": true
     }
   ],
   "dns": {
