@@ -1,0 +1,23 @@
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "services": [
+    {
+      "type": "api",
+      "tag": "api-in",
+      "listen": "0.0.0.0",
+      "listen_port": 9999,
+      "secret": "QAZ@wsx3EDC",
+//      "access_control_allow_origin": [
+//        "http://127.0.0.1:9999",
+//        "http://localhost:9999",
+//        "http://moons-iphone.local:9999"
+//      ],
+      "access_control_allow_private_network": true,
+      "dashboard": {
+        "enabled": true,
+        "download_url": "https://github.com/moonfruit/zashboard/releases/latest/download/dist.zip",
+        "http_client": "http-proxy"
+      }
+    }
+  ]
+}

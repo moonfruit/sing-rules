@@ -497,7 +497,7 @@ def as_ip(hostname):
 def proxies_to_outbound(
     local: bool, proxies: list[Object], saved_countries: dict[str, str] | None, overwrite_country: bool
 ) -> tuple[list[SimpleObject], set[str], set[str], Object]:
-    outbounds = []
+    outbounds: list[Object] = []
     domains = set()
     ips = set()
     costs: dict[str, float] = {}
@@ -921,6 +921,15 @@ def to_sing(
                 *build_proxies_rules(domains, ips),
                 {"rule_set": "Private", "outbound": "🎯 全球直连"},
                 {"rule_set": "Block", "outbound": "🛑 全球拦截"},
+                {
+                    "type": "logical",
+                    "mode": "and",
+                    "rules": [
+                        {"domain_suffix": "downloads.claude.ai", "invert": True},
+                        {"rule_set": "Anthropic"},
+                    ],
+                    "outbound": "🤖 Claude",
+                },
                 {"rule_set": "Anthropic", "outbound": "🤖 Claude"},
                 {"rule_set": "OpenAI", "outbound": "🤖 ChatGPT"},
                 {"rule_set": "AI", "outbound": "🤖 AI"},
@@ -940,7 +949,10 @@ def to_sing(
                 {
                     "type": "logical",
                     "mode": "and",
-                    "rules": [{"rule_set": "Games"}, {"rule_set": ["GFW", "Proxy"]}],
+                    "rules": [
+                        {"rule_set": "Games"},
+                        {"rule_set": ["GFW", "Proxy"]},
+                    ],
                     "outbound": "🎮 Games",
                 },
                 {"rule_set": "Disney+", "outbound": "🎥 Disney+"},
@@ -1108,15 +1120,17 @@ def load_shadowrocket_proxies(path: Path) -> list[SimpleObject]:
             url = line
             name = "Line#{}".format(index)
         parsed = urlparse(url)
-        proxies.append({
-            "url": line,
-            "name": name,
-            "type": parsed.scheme,
-            "server": parsed.hostname,
-            "port": parsed.port,
-            "query": simplify_dict(parse_qs(parsed.query)),
-            "struct": parsed,
-        })
+        proxies.append(
+            {
+                "url": line,
+                "name": name,
+                "type": parsed.scheme,
+                "server": parsed.hostname,
+                "port": parsed.port,
+                "query": simplify_dict(parse_qs(parsed.query)),
+                "struct": parsed,
+            }
+        )
     return proxies
 
 
