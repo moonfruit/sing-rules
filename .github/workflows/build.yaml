@@ -65,7 +65,7 @@ jobs:
           files=$(jq -er '.[] | .output | sub("^dat/"; "") | ., (. + ".info")' config/subscribe.json)
           mapfile -t config_files <<< "$files"
           # Manual re-run (attempt > 1) or workflow_dispatch: always succeed
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.run_attempt }}" -gt 1 ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
             ./preflight.sh "${config_files[@]}" || true
             echo "BUILD_RULES=1" | tee -a "$GITHUB_ENV"
             echo "BUILD_CONFIG=1" | tee -a "$GITHUB_ENV"
@@ -103,7 +103,8 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: "3.x"
+          check-latest: true
           cache: pip
 
       - name: Install python requirements
@@ -114,6 +115,8 @@ jobs:
 
       - name: Build config
         if: env.BUILD_CONFIG == 1
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         run: ./build-sing-config.sh "$GITEE_TOKEN"
 
       - name: Build rule sets

@@ -18,6 +18,7 @@ trap 'rm -rf "$TEMP"' EXIT
 
 mkdir -p "$TEMP/apple"
 cp config/apple/*.json "$TEMP/apple/"
+sops decrypt config/apple/api.json >"$TEMP/apple/api.json"
 sed -i'' "s|\$TOKEN|$TOKEN|g" "$TEMP/apple"/*.json
 cp private/config.json "$TEMP/apple/zoo.json"
 sing-box merge -C "$TEMP/apple" "$TEMP/merged.tmp"
