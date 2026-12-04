@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "domain": "downloads.claude.ai",
+      "domain_suffix": ".downloads.claude.ai"
+    }
+  ]
+}
