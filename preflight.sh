@@ -61,6 +61,15 @@ check-config-list() {
 
 check-config() {
     echo -n "$1: "
+    if [[ "$1" == *.info && ! -f "dat/$1" ]]; then
+        if [[ -s "$DIR/$1.sha1" ]]; then
+            : > "$DIR/$1.sha1"
+            echo "metadata removed"
+            return 0
+        fi
+        echo "no metadata"
+        return 1
+    fi
     sha1sum "dat/$1" | awk '{print $1}' | tee "$TEMP"
     if diff "$TEMP" "$DIR/$1.sha1"; then
         echo "$1 is not changed"

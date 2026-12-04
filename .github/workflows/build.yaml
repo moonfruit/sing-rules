@@ -36,9 +36,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: cache
-          key: subscribe-${{ hashFiles('config/subscribe.json') }}-${{ github.run_id }}
+          key: subscribe-direct-${{ hashFiles('config/subscribe.json') }}-${{ github.run_id }}
           restore-keys: |
-            subscribe-${{ hashFiles('config/subscribe.json') }}-
+            subscribe-direct-${{ hashFiles('config/subscribe.json') }}-
 
       - name: Install sops
         env:
@@ -56,8 +56,13 @@ jobs:
             printf '%s=%s\n' "$k" "$v" >> "$GITHUB_ENV"
           done
 
-      - name: Download resources
-        run: ./cached-subscribe.sh
+      - name: Download Ash snapshot from Gitee
+        run: ./bin/read-gitee-ash.sh "$(jq -er '.ash.output' config/subscribe.json)"
+
+      - name: Download remaining subscriptions
+        run: |
+          jq 'del(.ash)' config/subscribe.json > "$RUNNER_TEMP/subscriptions.json"
+          ./cached-subscribe.sh "$RUNNER_TEMP/subscriptions.json"
 
       - name: Preflight
         run: |
