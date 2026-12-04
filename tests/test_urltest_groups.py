@@ -28,8 +28,8 @@ class UrltestGroupTest(unittest.TestCase):
         })
 
     def test_mobile_cost_and_region_groups(self):
-        tags = ["👍 高级节点", "🛢️ 省流节点", "🇮🇳 印度节点", "🇸🇬 新加坡节点", "🇸🇬 新加坡节点 👍"]
-        for nodes, kept in [(["one"], tags), (["one", "two"], ["🇸🇬 新加坡节点"])]:
+        tags = ["👍 高级节点", "🛢️ 省流节点", "🇮🇳 印度节点", "🇭🇰 香港节点", "🇸🇬 新加坡节点 👍"]
+        for nodes, kept in [(["one"], tags), (["one", "two"], ["🛢️ 省流节点", "🇭🇰 香港节点"])]:
             with self.subTest(nodes=nodes):
                 config = mobile_config({"outbounds": [
                     converter["selector"]("🔰 默认出口", tags),
@@ -39,6 +39,29 @@ class UrltestGroupTest(unittest.TestCase):
                 groups = {ob["tag"]: ob for ob in config["outbounds"]}
                 self.assertEqual(set(groups), {"🔰 默认出口", *kept, *nodes})
                 self.assertEqual(groups["🔰 默认出口"]["outbounds"], kept)
+
+    def test_mobile_groups_auto_by_provider_and_keeps_independent_nodes(self):
+        group = converter["urltest"]
+        auto, nano, ash = "♻️ 自动选择", "🌸 NanoCloud", "👻 Ash"
+        config = {"outbounds": [
+            group(auto, {}, [nano, "local", ash]),
+            group(nano, {}, ["a", "b"]), group(ash, {}, ["c"]),
+            group(nano + " 🛢️", {}, ["a", "b"]), group(nano + " 👍", {}, ["a", "b"]),
+        ]}
+        groups = {ob["tag"]: ob for ob in mobile_config(config)["outbounds"]}
+        self.assertEqual(groups[auto]["outbounds"], [nano, "local", ash])
+        self.assertNotIn(nano + " 🛢️", groups)
+        cheap = "🛢️ 省流节点"
+        config["outbounds"].extend([group(cheap, {}, [nano + " 🛢️", ash]),
+                                    {"type": "selector", "tag": "default", "outbounds": [cheap, auto], "default": auto}])
+        config["route"] = {"final": auto}
+        mobile = mobile_config(config)
+        groups = {ob["tag"]: ob for ob in mobile["outbounds"]}
+        self.assertEqual(set(groups), {cheap, nano + " 🛢️", ash, "default"})
+        self.assertEqual(groups["default"]["outbounds"], [cheap])
+        self.assertEqual(groups["default"]["default"], cheap)
+        self.assertEqual(mobile["route"]["final"], cheap)
+        self.assertEqual(mobile_config(mobile), mobile)
 
     def test_mobile_merges_equal_natural_groups_and_redirects_references(self):
         ai, chatgpt = "🤖 自然选择 AI", "🤖 自然选择 ChatGPT"
@@ -116,7 +139,8 @@ class UrltestGroupTest(unittest.TestCase):
                     generated = json.loads(output.read_bytes())
                     groups = {ob["tag"]: ob for ob in generated["outbounds"]}
                     node, = groups["🍑 自由切换"]["outbounds"]
-                    for tag in ["♻️ 自动选择", "🤖 自然选择 AI", "🌸 Test", region]:
+                    self.assertEqual(groups["♻️ 自动选择"]["outbounds"], ["🌸 Test"])
+                    for tag in ["🤖 自然选择 AI", "🌸 Test", region]:
                         self.assertEqual(groups[tag], {"type": "selector", "tag": tag, "outbounds": [node]})
                     self.assertIn(region, groups["🔰 默认出口"]["outbounds"])
 

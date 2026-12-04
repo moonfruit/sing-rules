@@ -503,7 +503,8 @@ def proxies_to_outbound(
     costs: dict[str, float] = {}
 
     all_nodes = []
-    cheap_nodes = []
+    auto_costs = {}
+    cheap_candidates = {}
     expansive_nodes = []
     other_nodes = []
     groups: dict[str, list[str]] = {
@@ -580,12 +581,14 @@ def proxies_to_outbound(
         tag: str = outbound["tag"]
         costs[tag] = cost
         all_nodes.append(tag)
+        candidate = provider_name or tag
+        auto_costs[candidate] = min(cost, auto_costs.get(candidate, cost))
         for service in proxy.get("natural", ()):
             if service in natural:
                 natural[service].add(tag)
 
         if is_cheap(cost):
-            cheap_nodes.append(tag)
+            cheap_candidates[candidate] = min(cost, cheap_candidates.get(candidate, cost))
         elif is_expansive(cost):
             expansive_nodes.append(tag)
 
@@ -609,10 +612,14 @@ def proxies_to_outbound(
     groups = reorder(groups)
     group_tags = ["🍑 自由切换", *providers, *groups, "🔍 调试出口"]
 
-    if cheap_nodes and cheap_nodes != all_nodes:
+    if cheap_candidates and expansive_nodes:
         cheap_tag = ["🛢️ 省流节点"]
+        cheap_costs = {
+            (f"{tag} 🛢️" if f"{tag} 🛢️" in providers else tag): cost
+            for tag, cost in cheap_candidates.items()
+        }
         if local:
-            cheap_nodes[0:0] = ["⛰️ Gingkoo", "🧅 Tor Browser"]
+            cheap_costs = {"⛰️ Gingkoo": 0, "🧅 Tor Browser": 0, **cheap_costs}
     else:
         cheap_tag = []
 
@@ -621,21 +628,22 @@ def proxies_to_outbound(
     else:
         expansive_tag = []
 
-    auto_nodes = all_nodes
+    auto_nodes = list(auto_costs)
     if local:
         auto_nodes = ["⛰️ Gingkoo", *auto_nodes]
+        auto_costs["⛰️ Gingkoo"] = costs["⛰️ Gingkoo"]
         all_nodes[0:0] = ["⛰️ Gingkoo", "🧅 Tor Browser"]
 
     outbounds.append(
         selector("🔰 默认出口", [*cheap_tag, *expansive_tag, "♻️ 自动选择", "🚀 手动切换", *group_tags, "DIRECT"])
     )
 
-    outbounds.append(urltest("♻️ 自动选择", costs, auto_nodes))
+    outbounds.append(urltest("♻️ 自动选择", auto_costs, auto_nodes))
     outbounds.append(selector("🚀 手动切换", all_nodes))
     outbounds.append(selector("🍑 自由切换", all_nodes))
     count = 0
     if cheap_tag:
-        outbounds.append(urltest(cheap_tag[0], costs, cheap_nodes))
+        outbounds.append(urltest(cheap_tag[0], cheap_costs, list(cheap_costs)))
         count += 1
     if expansive_tag:
         outbounds.append(urltest(expansive_tag[0], costs, expansive_nodes))

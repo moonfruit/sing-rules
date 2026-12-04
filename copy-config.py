@@ -6,6 +6,7 @@
   1. 删除以 '👍' / '🛢️' 结尾的 urltest 及其引用
   2. 仅按白名单裁剪 urltest 及其引用
      (白名单: 自动选择 / 自然选择 / 美国节点 / 香港节点 / 以 🎬 结尾)
+     优先保留省流节点和它使用的供应商组，缺少省流节点时保留自动选择。
      自然选择 AI 与自然选择 ChatGPT 的节点相同时，统一使用 ChatGPT 组
   3. 剩余 urltest 中 interval < 3m 时移除该字段
   4. 把 '👻 透明代理' 等 selector 的默认出口提到首位
@@ -89,11 +90,23 @@ def _is_kept_urltest(tag: str) -> bool:
     return any(kw in tag for kw in URLTEST_KEEP_KEYWORDS)
 
 
-def _urltest_tags_to_remove(outbounds) -> set[str]:
+def _keep_mobile_selection(config: dict) -> set[str]:
+    groups = {ob["tag"]: ob for ob in config["outbounds"] if ob.get("type") in ("selector", "urltest")}
+    cheap, auto = "🛢️ 省流节点", "♻️ 自动选择"
+    if cheap in groups and auto in groups:
+        _replace_outbound(config, auto, cheap)
+    selected = groups.get(cheap) or groups.get(auto)
+    if not selected:
+        return set()
+    return {selected["tag"], *selected["outbounds"]}
+
+
+def _urltest_tags_to_remove(outbounds, providers: set[str]) -> set[str]:
     return {
         ob["tag"]
         for ob in outbounds
-        if ob.get("type") == "urltest" and isinstance(ob.get("tag"), str) and not _is_kept_urltest(ob["tag"])
+        if ob.get("type") == "urltest" and isinstance(ob.get("tag"), str) and ob["tag"] not in providers
+        and not _is_kept_urltest(ob["tag"])
     }
 
 
@@ -108,19 +121,23 @@ def _merge_natural_ai_group(config: dict) -> None:
     if ai not in groups or chatgpt not in groups or set(groups[ai]) != set(groups[chatgpt]):
         return
 
+    _replace_outbound(config, ai, chatgpt)
+
+
+def _replace_outbound(config: dict, source: str, target: str) -> None:
     fields = list(root_outbound_refs(config))
     for ob in config["outbounds"]:
         fields.extend(outbound_refs(ob))
     for options, key in fields:
         value = options.get(key)
-        if value == ai:
-            options[key] = chatgpt
-        elif isinstance(value, list) and ai in value:
-            first = next(i for i, tag in enumerate(value) if tag in (ai, chatgpt))
-            rest = [tag for tag in value[first + 1 :] if tag not in (ai, chatgpt)]
-            options[key] = [*value[:first], chatgpt, *rest]
+        if value == source:
+            options[key] = target
+        elif isinstance(value, list) and source in value:
+            first = next(i for i, tag in enumerate(value) if tag in (source, target))
+            rest = [tag for tag in value[first + 1 :] if tag not in (source, target)]
+            options[key] = [*value[:first], target, *rest]
 
-    remove_outbounds(config, {ai})
+    remove_outbounds(config, {source})
 
 
 _DURATION_RE = re.compile(r"(\d+(?:\.\d+)?)\s*([a-zµμ]+)")
@@ -206,7 +223,8 @@ def main():
 
     outbounds = config.get("outbounds")
     if isinstance(outbounds, list):
-        tags_to_remove = _block_outbound_tags(outbounds) | _urltest_tags_to_remove(outbounds)
+        providers = _keep_mobile_selection(config)
+        tags_to_remove = _block_outbound_tags(outbounds) | _urltest_tags_to_remove(outbounds, providers)
         remove_outbounds(config, tags_to_remove)
         _merge_natural_ai_group(config)
         _trim_short_intervals(config["outbounds"], INTERVAL_THRESHOLD_SECONDS)
