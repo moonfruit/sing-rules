@@ -10,6 +10,8 @@
         "chatgpt.site",
         "crixet.com",
         "host.livekit.cloud",
+        "o207216.ingest.sentry.io",
+        "o207216.ingest.us.sentry.io",
         "o33249.ingest.sentry.io",
         "o33249.ingest.us.sentry.io",
         "oaistatic.com",
@@ -24,7 +26,9 @@
         "openaicom.imgix.net",
         "openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
         "openaicomproductionae4b.blob.core.windows.net",
+        "openaimerge.com",
         "production-openaicom-storage.azureedge.net",
+        "searchgpt.com",
         "sora.com",
         "turn.livekit.cloud"
       ],
@@ -41,6 +45,8 @@
         ".openai.com",
         ".openai.com.cdn.cloudflare.net",
         ".openai.org",
+        ".openaimerge.com",
+        ".searchgpt.com",
         ".sora.com",
         ".turn.livekit.cloud"
       ],
