@@ -936,7 +936,7 @@ def to_sing(
                         {"domain_suffix": "downloads.claude.ai", "invert": True},
                         {"rule_set": "Anthropic"},
                     ],
-                    "outbound": "🤖 Claude",
+                    "outbound": "🔰 默认出口",
                 },
                 {"rule_set": "Anthropic", "outbound": "🤖 Claude"},
                 {"rule_set": "OpenAI", "outbound": "🤖 ChatGPT"},
