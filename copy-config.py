@@ -5,34 +5,36 @@
 同时裁剪 outbound：
   1. 删除以 '👍' / '🛢️' 结尾的 urltest 及其引用
   2. 仅按白名单裁剪 urltest 及其引用
-     (白名单: 自动选择 / 自然选择 / 美国节点 / 香港节点 / 以 🎬 结尾)
+     (白名单: 自动选择 / 自然选择 / 美国节点 / 以 🎬 结尾)
      优先保留省流节点和它使用的供应商组，缺少省流节点时保留自动选择。
+     Ash 省流测速排除测试和备用入口，手动组保留这些节点。
      自然选择 AI 与自然选择 ChatGPT 的节点相同时，统一使用 ChatGPT 组
   3. 剩余 urltest 中 interval < 3m 时移除该字段
   4. 把 '👻 透明代理' 等 selector 的默认出口提到首位
-  5. 清理 outbounds 为空的 selector：信息型节点 (形如 '🌸 NanoCloud 🔴 (...)') 重定向到默认出口，
+  5. 清理 outbounds 为空的 selector：信息型节点 (形如 '🌸 NanoCloud 🔴 (...)') 优先指向同供应商的省流组，其次使用默认出口，
      其余直接删除并级联清理
 """
 
 import json
 import re
 import sys
+import unicodedata
 from enum import Enum
 from typing import Any
 
-from common.config import outbound_refs, remove_outbounds, root_outbound_refs
+from common.config import INFO_STATUS_RE, outbound_refs, remove_outbounds, root_outbound_refs
 
 BLOCK_OUTBOUND = "全球拦截"
 
 PRUNE_SUFFIXES = ("👍", "🛢️")
 
-URLTEST_KEEP_KEYWORDS = ("自动选择", "自然选择", "美国节点", "香港节点")
+URLTEST_KEEP_KEYWORDS = ("自动选择", "自然选择", "美国节点")
 URLTEST_KEEP_SUFFIX = "🎬"
 
 INTERVAL_THRESHOLD_SECONDS = 180
 
 DEFAULT_OUTBOUND = "🔰 默认出口"
-INFO_SELECTOR_RE = re.compile(r"[🟢🟡🔴] \([^)]*\)$")
+ASH_CHEAP = "👻 Ash 🛢️"
 
 # 这些 selector 在 iPhone / Apple TV 上默认走代理，把默认出口提到首位
 DEFAULT_FIRST_SELECTORS = ("👻 透明代理",)
@@ -125,6 +127,11 @@ def _merge_natural_ai_group(config: dict) -> None:
 
 
 def _replace_outbound(config: dict, source: str, target: str) -> None:
+    _replace_outbound_refs(config, source, target)
+    remove_outbounds(config, {source})
+
+
+def _replace_outbound_refs(config: dict, source: str, target: str) -> None:
     fields = list(root_outbound_refs(config))
     for ob in config["outbounds"]:
         fields.extend(outbound_refs(ob))
@@ -136,8 +143,6 @@ def _replace_outbound(config: dict, source: str, target: str) -> None:
             first = next(i for i, tag in enumerate(value) if tag in (source, target))
             rest = [tag for tag in value[first + 1 :] if tag not in (source, target)]
             options[key] = [*value[:first], target, *rest]
-
-    remove_outbounds(config, {source})
 
 
 _DURATION_RE = re.compile(r"(\d+(?:\.\d+)?)\s*([a-zµμ]+)")
@@ -192,23 +197,45 @@ def _promote_default_outbound(outbounds) -> None:
         ob["outbounds"] = [DEFAULT_OUTBOUND, *(t for t in tags if t != DEFAULT_OUTBOUND)]
 
 
-def _prune_empty_selectors(config: dict) -> None:
-    """循环清理 outbounds 为空的 selector，信息型 selector 改为指向默认出口。"""
+def _prune_empty_groups(config: dict) -> None:
+    """循环清理 outbounds 为空的分组，信息组优先回退到同一供应商的省流组。"""
     while True:
+        tags = {ob.get("tag") for ob in config["outbounds"]}
         to_remove: set[str] = set()
         for ob in config.get("outbounds") or []:
-            if ob.get("type") != "selector" or ob.get("outbounds"):
+            if ob.get("type") not in ("selector", "urltest"):
                 continue
-            tag = ob.get("tag")
-            if not isinstance(tag, str):
+            tag = ob.get("tag", "")
+            if ob["type"] == "selector" and (status := INFO_STATUS_RE.search(tag)):
+                if not ob.get("outbounds") or ob["outbounds"] == [DEFAULT_OUTBOUND]:
+                    provider = tag[:status.start()].rstrip()
+                    cheap = f"{provider} 🛢️"
+                    ob["outbounds"] = [cheap if cheap in tags else DEFAULT_OUTBOUND]
+            if ob.get("outbounds"):
+                if "default" in ob and ob["default"] not in ob["outbounds"]:
+                    del ob["default"]
                 continue
-            if INFO_SELECTOR_RE.search(tag):
-                ob["outbounds"] = [DEFAULT_OUTBOUND]
-            else:
-                to_remove.add(tag)
+            to_remove.add(tag)
         if not to_remove:
             return
         remove_outbounds(config, to_remove)
+
+
+def _shorten_provider_info(config: dict) -> None:
+    tags = {ob.get("tag") for ob in config["outbounds"]}
+    for group in config["outbounds"]:
+        tag = group.get("tag", "")
+        if group.get("type") != "selector" or not (status := INFO_STATUS_RE.search(tag)):
+            continue
+        provider = tag[:status.start()].rstrip()
+        icon = provider.partition(" ")[0]
+        has_icon = icon and (unicodedata.category(icon[0]) == "So" or icon.endswith("\u20e3"))
+        short_tag = f"{icon} {status.group()}" if has_icon else status.group()
+        if short_tag in tags:
+            continue
+        tags.add(short_tag)
+        group["tag"] = short_tag
+        _replace_outbound_refs(config, tag, short_tag)
 
 
 def main():
@@ -225,11 +252,18 @@ def main():
     if isinstance(outbounds, list):
         providers = _keep_mobile_selection(config)
         tags_to_remove = _block_outbound_tags(outbounds) | _urltest_tags_to_remove(outbounds, providers)
+        for group in config["outbounds"]:
+            if group.get("type") == "urltest" and group["tag"] == ASH_CHEAP:
+                group["outbounds"] = [
+                    tag for tag in group["outbounds"]
+                    if not tag.partition(" · ")[2].startswith(("测试", "备用"))
+                ]
         remove_outbounds(config, tags_to_remove)
         _merge_natural_ai_group(config)
         _trim_short_intervals(config["outbounds"], INTERVAL_THRESHOLD_SECONDS)
         _promote_default_outbound(config["outbounds"])
-        _prune_empty_selectors(config)
+        _prune_empty_groups(config)
+        _shorten_provider_info(config)
 
     json.dump(config, sys.stdout, ensure_ascii=False, indent=2)
     print()

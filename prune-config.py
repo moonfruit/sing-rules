@@ -22,9 +22,7 @@ from __future__ import annotations
 import json
 import sys
 
-from common.config import outbound_refs, referenced_tags, remove_outbounds, root_outbound_refs
-
-KEEP_OUTBOUND_KEYWORDS = ("NanoCloud", "Ash")
+from common.config import INFO_STATUS_RE, outbound_refs, referenced_tags, remove_outbounds, root_outbound_refs
 
 KEEP_RULE_SETS = {
     "Direct",
@@ -135,6 +133,10 @@ def main() -> None:
         for o in config["outbounds"]
         if isinstance(o, dict) and isinstance(o.get("tag"), str)
     }
+    # 信息组在面板中独立显示，即使没有路由引用也要保留它和它的出口。
+    for tag, outbound in by_tag.items():
+        if outbound.get("type") == "selector" and INFO_STATUS_RE.search(tag):
+            roots.add(tag)
     reachable: set[str] = set()
     stack = [t for t in roots if t in by_tag]
     while stack:
@@ -149,12 +151,7 @@ def main() -> None:
             if isinstance(child, str) and child not in reachable and child in by_tag:
                 stack.append(child)
 
-    orphan_outbounds = {
-        tag
-        for tag in by_tag
-        if tag not in reachable
-        and not any(kw in tag for kw in KEEP_OUTBOUND_KEYWORDS)
-    }
+    orphan_outbounds = by_tag.keys() - reachable
     remove_outbounds(config, orphan_outbounds)
 
     print("Removed rule_sets:", ", ".join(removed_sets) or "(none)", file=sys.stderr)

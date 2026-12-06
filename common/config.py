@@ -1,6 +1,10 @@
 """sing-box 配置 dict 操作工具。"""
 
+import re
 from collections.abc import Iterable
+
+
+INFO_STATUS_RE = re.compile(r"[🟢🟡🔴] \([^)]*\)$")
 
 
 def generated_node_group_tags(outbounds: list[dict]) -> set[str]:

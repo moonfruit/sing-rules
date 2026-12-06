@@ -29,7 +29,7 @@ class UrltestGroupTest(unittest.TestCase):
 
     def test_mobile_cost_and_region_groups(self):
         tags = ["👍 高级节点", "🛢️ 省流节点", "🇮🇳 印度节点", "🇭🇰 香港节点", "🇸🇬 新加坡节点 👍"]
-        for nodes, kept in [(["one"], tags), (["one", "two"], ["🛢️ 省流节点", "🇭🇰 香港节点"])]:
+        for nodes, kept in [(["one"], tags), (["one", "two"], ["🛢️ 省流节点"])]:
             with self.subTest(nodes=nodes):
                 config = mobile_config({"outbounds": [
                     converter["selector"]("🔰 默认出口", tags),
@@ -39,6 +39,59 @@ class UrltestGroupTest(unittest.TestCase):
                 groups = {ob["tag"]: ob for ob in config["outbounds"]}
                 self.assertEqual(set(groups), {"🔰 默认出口", *kept, *nodes})
                 self.assertEqual(groups["🔰 默认出口"]["outbounds"], kept)
+
+    def test_provider_info_fallback_after_pruning(self):
+        provider = "Another Provider"
+        cheap = f"{provider} 🛢️"
+        info = f"{provider} 🟢 (10G)"
+        for members, expected in [([provider, cheap], provider), ([cheap], cheap), (["node"], "🔰 默认出口")]:
+            with self.subTest(members=members):
+                config = {"outbounds": [
+                    converter["selector"](info, [provider]),
+                    converter["selector"]("🛢️ 省流节点", members),
+                    *(converter["urltest"](tag, {}, ["a", "b"]) for tag in [provider, cheap]),
+                ]}
+                groups = {ob["tag"]: ob for ob in mobile_config(config)["outbounds"]}
+                self.assertEqual(groups["🟢 (10G)"]["outbounds"], [expected])
+
+    def test_provider_info_rename_and_appletv_retention(self):
+        status = "🟡 (3.9G, 8d)"
+        info = f"🛰️ New Provider {status}"
+        shortened = f"🛰️ {status}"
+        config = {"outbounds": [
+            converter["selector"](info, ["node"]),
+            converter["selector"]("manual", [info]),
+            {"type": "direct", "tag": "Unused Ash"},
+            {"type": "direct", "tag": "Unused NanoCloud"},
+            {"type": "direct", "tag": "node"},
+        ]}
+        mobile = mobile_config(config)
+        groups = {ob["tag"]: ob for ob in mobile["outbounds"]}
+        self.assertEqual(groups["manual"]["outbounds"], [shortened])
+        self.assertEqual(mobile_config(mobile), mobile)
+        tv = subprocess.check_output([sys.executable, ROOT / "prune-config.py"], input=json.dumps(mobile).encode(),
+                                     stderr=subprocess.PIPE)
+        self.assertEqual({ob["tag"] for ob in json.loads(tv)["outbounds"]}, {shortened, "node"})
+
+    def test_mobile_prunes_only_automatic_candidates(self):
+        hk, ash = "🇭🇰 香港节点", "👻 Ash 🛢️"
+        nodes = ["HK", "HK · 优秀入口", "HK · 测试", "HK · 备用入口"]
+        config = {"outbounds": [
+            converter["urltest"](tag, {}, nodes) for tag in [hk, ash, "👻 Ash 🎬"]
+        ] + [
+            converter["selector"]("🛢️ 省流节点", [ash]),
+            converter["selector"]("🚀 手动切换", nodes),
+            {"type": "selector", "tag": "🎮 PlayStation", "outbounds": [hk, "HK"], "default": hk},
+            *({"type": "direct", "tag": tag} for tag in nodes),
+        ]}
+        groups = {ob["tag"]: ob for ob in mobile_config(config)["outbounds"]}
+        self.assertNotIn(hk, groups)
+        self.assertEqual(groups["🎮 PlayStation"]["outbounds"], ["HK"])
+        self.assertNotIn("default", groups["🎮 PlayStation"])
+        self.assertEqual(groups[ash]["outbounds"], nodes[:2])
+        self.assertEqual(groups["🚀 手动切换"]["outbounds"], nodes)
+        self.assertEqual(groups["👻 Ash 🎬"]["outbounds"], nodes)
+        self.assertTrue(set(nodes) <= groups.keys())
 
     def test_mobile_groups_auto_by_provider_and_keeps_independent_nodes(self):
         group = converter["urltest"]
