@@ -701,8 +701,8 @@ def proxies_to_outbound(
     ]
 
     outbounds.append(selector("🤖 AI", ["🤖 自然选择 AI", *ai_tags]))
-    outbounds.append(selector("🤖 Claude", ["🤖 自然选择 Claude", *ai_tags]))
     outbounds.append(selector("🤖 ChatGPT", ["🤖 自然选择 ChatGPT", *ai_tags]))
+    outbounds.append(selector("🤖 Claude", ["🤖 自然选择 Claude", *ai_tags]))
 
     outbounds.append(selector("🍎 Apple", direct_tags))
     outbounds.append(selector("Ⓜ️ Microsoft", direct_tags))
