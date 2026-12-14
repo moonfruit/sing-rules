@@ -5,6 +5,7 @@ creation_rules:
       age1zpsuf30d8anc2xw50cz4k45pep95vwr8txvnkn7qspy9vzwv9eeqcmuv9z
   - path_regex: ^config/apple/api\.json$
     encrypted_regex: "^(secret|key)$"
+    mac_only_encrypted: true
     age: *recipients
   - path_regex: \.sops\.json$
     age: *recipients
