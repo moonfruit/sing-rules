@@ -3,8 +3,7 @@
     "name": "🌸 NanoCloud",
     "cost": 1.0,
     "path": "dat/nanocloud.json",
-    "format": "sing-box",
-    "natural": ["AI", "ChatGPT", "Claude"]
+    "format": "sing-box"
   },
   {
     "name": "👻 Ash",
