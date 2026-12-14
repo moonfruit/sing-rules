@@ -27,6 +27,30 @@ class UrltestGroupTest(unittest.TestCase):
             "type": "urltest", "tag": "group", "outbounds": ["cheap", "expensive"], **options,
         })
 
+    def test_auto_and_cheap_put_provider_groups_before_fixed_nodes(self):
+        proxies = []
+        for port, (name, cost, provider) in enumerate([
+            ("US Fixed", 0.5, None),
+            ("US Standard", 1, "Mixed"),
+            ("US Premium", 2, "Mixed"),
+            ("US Budget", 0.8, "Budget"),
+        ], start=1000):
+            proxy = {"name": name, "cost": cost, "format": "clash", "type": "trojan",
+                     "server": "192.0.2.1", "port": port, "password": "test"}
+            if provider:
+                proxy["provider"] = {"name": provider, "info": None, "emby": None}
+            proxies.append(proxy)
+
+        outbounds, *_ = converter["proxies_to_outbound"](True, proxies, None, False)
+        groups = {ob["tag"]: ob["outbounds"] for ob in outbounds if "outbounds" in ob}
+        self.assertEqual(groups["♻️ 自动选择"], ["Budget", "Mixed", "⛰️ Gingkoo", "🇺🇸 US Fixed"])
+        self.assertEqual(groups["🛢️ 省流节点"], [
+            "Budget", "Mixed 🛢️", "⛰️ Gingkoo", "🧅 Tor Browser", "🇺🇸 US Fixed",
+        ])
+        self.assertEqual(groups["🇺🇸 美国节点"], [
+            "🇺🇸 US Fixed", "🇺🇸 US Budget", "🇺🇸 US Standard", "🇺🇸 US Premium",
+        ])
+
     def test_mobile_cost_and_region_groups(self):
         tags = ["👍 高级节点", "🛢️ 省流节点", "🇮🇳 印度节点", "🇭🇰 香港节点", "🇸🇬 新加坡节点 👍"]
         for nodes, kept in [(["one"], tags), (["one", "two"], ["🛢️ 省流节点"])]:

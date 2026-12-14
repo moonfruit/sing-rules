@@ -3,7 +3,7 @@ import base64
 import ipaddress
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Container
 from datetime import datetime
 from math import inf
 from pathlib import Path
@@ -409,10 +409,18 @@ def selector(tag: str, nodes: list[str]) -> Object:
 # __TEST_URL = "https://www.apple.com/library/test/success.html"
 
 
-def urltest(tag: str, costs: dict[str, float], nodes: list[str], *, url: str = None, tolerance: int = None) -> Object:
+def urltest(
+    tag: str,
+    costs: dict[str, float],
+    nodes: list[str],
+    *,
+    preferred: Container[str] = (),
+    url: str = None,
+    tolerance: int = None,
+) -> Object:
     if len(nodes) == 1:
         return selector(tag, nodes)
-    nodes = sorted(nodes, key=lambda node: costs.get(node, 1))
+    nodes = sorted(nodes, key=lambda node: (node not in preferred, costs.get(node, 1)))
     outbound = {"type": "urltest", "tag": tag, "outbounds": nodes}
     if url:
         outbound["url"] = url
@@ -638,12 +646,12 @@ def proxies_to_outbound(
         selector("🔰 默认出口", [*cheap_tag, *expansive_tag, "♻️ 自动选择", "🚀 手动切换", *group_tags, "DIRECT"])
     )
 
-    outbounds.append(urltest("♻️ 自动选择", auto_costs, auto_nodes))
+    outbounds.append(urltest("♻️ 自动选择", auto_costs, auto_nodes, preferred=providers))
     outbounds.append(selector("🚀 手动切换", all_nodes))
     outbounds.append(selector("🍑 自由切换", all_nodes))
     count = 0
     if cheap_tag:
-        outbounds.append(urltest(cheap_tag[0], cheap_costs, list(cheap_costs)))
+        outbounds.append(urltest(cheap_tag[0], cheap_costs, list(cheap_costs), preferred=providers))
         count += 1
     if expansive_tag:
         outbounds.append(urltest(expansive_tag[0], costs, expansive_nodes))
