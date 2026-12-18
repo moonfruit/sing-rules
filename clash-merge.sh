@@ -16,7 +16,12 @@ for LIST in "$1"/*.list; do
     "$BIN/clash-to-sing-rules.py" "${OPTIONS[@]}" "$LIST" "$BASENAME.json"
     if [[ -r "$1/$BASENAME.exclude" ]]; then
         echo "Excluding $BASENAME.json from $1/$BASENAME.exclude"
-        grep -f "$1/$BASENAME.exclude" "$BASENAME.json"
+        grep -f "$1/$BASENAME.exclude" "$BASENAME.json" || {
+            status=$?
+            # 上游规则可能已移除全部待排除项，grep 无匹配时返回 1。
+            ((status == 1)) && continue
+            exit "$status"
+        }
         grep -vf "$1/$BASENAME.exclude" "$BASENAME.json" >"$BASENAME.json.new"
         mv "$BASENAME.json.new" "$BASENAME.json"
     fi
