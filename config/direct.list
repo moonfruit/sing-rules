@@ -10,3 +10,5 @@ DOMAIN-SUFFIX,miot-spec.com
 DOMAIN,dht.libtorrent.org
 DOMAIN,dht.transmissionbt.com
 DOMAIN,router.bittorrent.com
+# Gingkoo
+DOMAIN-SUFFIX,mori-building.com
