@@ -6,7 +6,12 @@
         "Claude",
         "Claude Helper",
         "Claude Helper (GPU)",
-        "Claude Helper (Renderer)"
+        "Claude Helper (Plugin)",
+        "Claude Helper (Renderer)",
+        "SimulatorFrameworkBridge-iOS",
+        "claude",
+        "claude-ios-sim",
+        "opal-newt"
       ]
     },
     {

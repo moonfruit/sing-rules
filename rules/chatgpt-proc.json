@@ -3,10 +3,25 @@
   "rules": [
     {
       "process_name": [
+        "CUALockScreenGuardian",
         "ChatGPT",
-        "ChatGPT for Chrome",
+        "ChatGPT Dot",
+        "Codex (Alerts)",
+        "Codex (Aperitif Alerts)",
+        "Codex (Aperitif GPU)",
+        "Codex (Aperitif Renderer)",
+        "Codex (Aperitif)",
+        "Codex (GPU)",
         "Codex (Renderer)",
-        "Codex (Service)"
+        "Codex (Service)",
+        "Codex Framework",
+        "CodexDockTilePlugin",
+        "SkyComputerUseClient",
+        "SkyComputerUseService",
+        "Skydive",
+        "SkydiveHelper",
+        "codex",
+        "codex-code-mode-host"
       ]
     },
     {
