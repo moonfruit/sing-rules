@@ -1,5 +1,20 @@
+PROCESS-NAME,CUALockScreenGuardian
 PROCESS-NAME,ChatGPT
-PROCESS-NAME,ChatGPT for Chrome
-PROCESS-NAME,Codex (Service)
+PROCESS-NAME,ChatGPT Dot
+PROCESS-NAME,Codex (Alerts)
+PROCESS-NAME,Codex (Aperitif Alerts)
+PROCESS-NAME,Codex (Aperitif GPU)
+PROCESS-NAME,Codex (Aperitif Renderer)
+PROCESS-NAME,Codex (Aperitif)
+PROCESS-NAME,Codex (GPU)
 PROCESS-NAME,Codex (Renderer)
+PROCESS-NAME,Codex (Service)
+PROCESS-NAME,Codex Framework
+PROCESS-NAME,CodexDockTilePlugin
+PROCESS-NAME,SkyComputerUseClient
+PROCESS-NAME,SkyComputerUseService
+PROCESS-NAME,Skydive
+PROCESS-NAME,SkydiveHelper
+PROCESS-NAME,codex
+PROCESS-NAME,codex-code-mode-host
 PROCESS-PATH-REGEX,^/Applications/ChatGPT\.app/.*

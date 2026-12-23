@@ -1,5 +1,10 @@
 PROCESS-NAME,Claude
 PROCESS-NAME,Claude Helper
 PROCESS-NAME,Claude Helper (GPU)
+PROCESS-NAME,Claude Helper (Plugin)
 PROCESS-NAME,Claude Helper (Renderer)
+PROCESS-NAME,SimulatorFrameworkBridge-iOS
+PROCESS-NAME,claude
+PROCESS-NAME,claude-ios-sim
+PROCESS-NAME,opal-newt
 PROCESS-PATH-REGEX,^/Applications/Claude\.app/
