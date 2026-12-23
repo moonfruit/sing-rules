@@ -3,7 +3,6 @@
   "rules": [
     {
       "domain": [
-        "004430.xyz",
         "1.tracker.eu.org",
         "1337.abcvg.info",
         "671234.xyz",
@@ -28,6 +27,7 @@
         "edg3.org",
         "edu-header-airport.com",
         "evan.im",
+        "exodus.desync.com",
         "explodie.org",
         "ff.dorado.sdo.com",
         "fotile.com",
@@ -95,7 +95,6 @@
         "swscan.apple.com",
         "t.213891.xyz",
         "t.overflow.biz",
-        "t1.hloli.org",
         "t1.itrus.su",
         "t2.itrus.su",
         "time-ios.apple.com",
@@ -104,9 +103,7 @@
         "torrentsmd.com",
         "tr.abiir.top",
         "tr.abir.ga",
-        "tr.burnabyhighstar.com",
         "tr4ck3r.duckdns.org",
-        "track3r.site",
         "tracker.23794.top",
         "tracker.7471.top",
         "tracker.aburaya.live",
@@ -142,6 +139,7 @@
         "tracker.skyts.net",
         "tracker.startwork.cv",
         "tracker.t-rb.org",
+        "tracker.theoks.net",
         "tracker.torrent.eu.org",
         "tracker.torrents.observer",
         "tracker.transfur.org",
