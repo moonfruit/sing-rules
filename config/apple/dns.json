@@ -56,15 +56,13 @@
           {
             "type": "logical",
             "mode": "or",
-            "rules": [
-              { "port": 853 },
-              { "protocol": ["http", "tls", "quic"], "rule_set": "DoH" }
-            ]
+            "rules": [{ "port": 853 }, { "protocol": ["http", "tls", "quic"], "rule_set": "DoH" }]
           }
         ],
         "action": "reject"
       },
-      { "protocol": ["bittorrent", "ntp", "stun"], "outbound": "DIRECT" }
+      { "protocol": ["bittorrent", "ntp", "stun"], "outbound": "DIRECT" },
+      { "action": "resolve", "route_only": true }
     ],
     "default_domain_resolver": "dns-direct"
   }
