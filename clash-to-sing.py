@@ -622,10 +622,7 @@ def proxies_to_outbound(
 
     if cheap_candidates and expansive_nodes:
         cheap_tag = ["🛢️ 省流节点"]
-        cheap_costs = {
-            (f"{tag} 🛢️" if f"{tag} 🛢️" in providers else tag): cost
-            for tag, cost in cheap_candidates.items()
-        }
+        cheap_costs = {(f"{tag} 🛢️" if f"{tag} 🛢️" in providers else tag): cost for tag, cost in cheap_candidates.items()}
         if local:
             cheap_costs = {"⛰️ Gingkoo": 0, "🧅 Tor Browser": 0, **cheap_costs}
     else:
@@ -932,8 +929,7 @@ def to_sing(
                 {"domain": "ptest-3.ipcheck.ing", "outbound": "🤖 ChatGPT"},
                 {"domain": "ptest-4.ipcheck.ing", "outbound": "🎥 YouTube"},
                 *build_emby_ipcheck(embies, 5),
-                {"domain_suffix": "lazycat.cloud", "outbound": "DIRECT"},
-                {"domain_suffix": "heiyu.space", "outbound": "🐱 懒猫微服"},
+                {"domain_suffix": ".heiyu.space", "outbound": "🐱 懒猫微服"},
                 *build_proxies_rules(domains, ips),
                 {"rule_set": "Private", "outbound": "🎯 全球直连"},
                 {"rule_set": "Block", "outbound": "🛑 全球拦截"},
