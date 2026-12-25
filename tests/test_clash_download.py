@@ -1,5 +1,6 @@
 import os
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -91,3 +92,40 @@ class ClashDownloadTest(unittest.TestCase):
         result = self.download(f"../escaped {good.as_uri()}\n")
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.work / "escaped.list").exists())
+
+    def test_tracker_failure_is_not_an_unchanged_preflight(self):
+        # 模拟 curl 已耗尽重试，不能把失败当成“内容未变”。
+        curl = self.work / "curl"
+        curl.write_text("#!/usr/bin/env bash\nexit 22\n")
+        curl.chmod(0o755)
+        dat = self.work / "dat"
+        dat.mkdir()
+        subprocess.run(["git", "init", "-q", dat], check=True)
+        tracker = dat / "bt-trackers.txt"
+        tracker.write_text("https://tracker.example/announce\n")
+        result = subprocess.run(
+            [SCRIPT.parent / "preflight.sh"],
+            cwd=self.work,
+            env={**os.environ, "PATH": f"{self.work}{os.pathsep}{os.environ['PATH']}"},
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(tracker.read_text(), "https://tracker.example/announce\n")
+        self.assertFalse((self.work / "preflight/v2ray-rules-dat.commit").exists())
+
+    def test_comment_only_fakeip_source_cannot_generate_empty_rules(self):
+        source = self.work / "fakeip.list"
+        source.write_text("#LAN\n# comment\n")
+        result = subprocess.run(
+            [SCRIPT.parent / "build-fakeip-filter.sh", source.as_uri()],
+            cwd=self.work,
+            env={**os.environ, "PATH": f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}"},
+            check=False,
+            capture_output=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.work / "lan.json").exists())
+        self.assertFalse((self.work / "fakeip-bypass.json").exists())

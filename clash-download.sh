@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+BIN=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 
 work=$(mktemp -d .clash-download.XXXXXXXX)
 trap 'rm -rf "$work"' EXIT
@@ -13,14 +14,9 @@ while read -r name url || [[ -n $name ]]; do
     output="${name%.list}.list"
     echo ">>> $output << $url"
 
-    # 逐个下载到文件，避免多个 URL 只返回最后一次的状态，重试时也能丢弃残缺内容。
-    curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --max-time 60 -o "$work/raw" -- "$url"
-    awk '{ sub(/#.*/, "") } /[^[:space:]]/ { print }' "$work/raw" >"$work/part"
-    if [[ ! -s $work/part ]]; then
-        echo "No Clash rules in $url ($output)" >&2
-        exit 1
-    fi
-    cat "$work/part" >>"$work/$output"
+    # 每个来源单独检查，避免后一个 URL 成功掩盖前一个失败。
+    "$BIN/bin/download-rule-source.sh" "$url" "$work/raw"
+    awk '{ sub(/#.*/, "") } /[^[:space:]]/ { print }' "$work/raw" >>"$work/$output"
 done <"$1"
 
 # 所有来源下载成功后再替换各列表。

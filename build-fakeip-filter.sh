@@ -27,7 +27,7 @@ trap 'rm -f "$TEMP"' EXIT
 
 title "Downloading fake_ip_filter.list"
 echo ">>> $URL"
-curl -fsSL "$URL" -o "$TEMP"
+"$BIN/bin/download-rule-source.sh" "$URL" "$TEMP"
 echo "Downloaded $(wc -l < "$TEMP") lines"
 
 # 拆分：#LAN 块（从 #LAN 到下一个 # 注释之前）为 LAN 部分，其余为 fakeip-bypass 部分

@@ -69,9 +69,9 @@ jobs:
           set -o pipefail
           files=$(jq -er '.[] | .output | sub("^dat/"; "") | ., (. + ".info")' config/subscribe.json)
           mapfile -t config_files <<< "$files"
-          # Manual re-run (attempt > 1) or workflow_dispatch: always succeed
+          # Forced builds can ignore unchanged inputs (1), but not download failures.
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
-            ./preflight.sh "${config_files[@]}" || true
+            ./preflight.sh "${config_files[@]}" || { status=$?; ((status == 1)) || exit "$status"; }
             echo "BUILD_RULES=1" | tee -a "$GITHUB_ENV"
             echo "BUILD_CONFIG=1" | tee -a "$GITHUB_ENV"
           else

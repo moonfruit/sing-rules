@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
+BIN=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 DIR=preflight
 V2RAY_RULES_COMMIT=$DIR/v2ray-rules-dat.commit
 BT_TRACKERS_URL=https://raw.githubusercontent.com/XIU2/TrackersListCollection/refs/heads/master/best.txt
@@ -7,6 +8,7 @@ BT_TRACKERS_FILE=dat/bt-trackers.txt
 BT_TRACKERS_SHA1=$DIR/bt-trackers.txt.sha1
 
 TEMP=$(mktemp)
+trap 'rm -f "$TEMP"' EXIT
 mkdir -p "$DIR"
 
 check-v2ray-rules() {
@@ -22,9 +24,10 @@ check-v2ray-rules() {
 
 check-bt-trackers() {
     echo "Downloading bt-trackers from $BT_TRACKERS_URL"
-    if ! curl -fsSL "$BT_TRACKERS_URL" -o "$BT_TRACKERS_FILE"; then
+    if ! "$BIN/bin/download-rule-source.sh" "$BT_TRACKERS_URL" "$BT_TRACKERS_FILE"; then
         echo "bt-trackers.txt download failed"
-        return 1
+        # 退出码 1 表示无变化，强制构建也不能忽略下载失败。
+        exit 2
     fi
     echo "Downloaded $(wc -l < "$BT_TRACKERS_FILE") lines to $BT_TRACKERS_FILE"
 
@@ -90,11 +93,11 @@ check-all-config() {
 }
 
 build_rules=0
-if check-v2ray-rules >&2; then
+if check-bt-trackers >&2; then
     build_rules=1
 fi
 echo "--------" >&2
-if check-bt-trackers >&2; then
+if check-v2ray-rules >&2; then
     build_rules=1
 fi
 echo "--------" >&2

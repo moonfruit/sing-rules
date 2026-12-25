@@ -86,6 +86,9 @@ if PREFLIGHT_OUTPUT=$(set -o pipefail; ./preflight.sh "${PREFLIGHT_ARGS[@]}"); t
             BUILD_CONFIG) BUILD_CONFIG="$value" ;;
         esac
     done <<<"$PREFLIGHT_OUTPUT"
+else
+    status=$?
+    ((status == 1)) || exit "$status"
 fi
 
 echo "  BUILD_RULES=$BUILD_RULES BUILD_CONFIG=$BUILD_CONFIG"
