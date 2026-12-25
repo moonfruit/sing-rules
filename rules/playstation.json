@@ -1,22 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
   "rules": [
     {
-      "domain": [
+      "domain": "prod-ps5.wws-gs3.com",
+      "domain_suffix": [
+        ".playstation",
         "account.sony.com",
         "playstation.com",
         "playstation.net",
         "playstationnetwork.com",
-        "prod-ps5.wws-gs3.com",
         "sonyentertainmentnetwork.com"
-      ],
-      "domain_suffix": [
-        ".account.sony.com",
-        ".playstation",
-        ".playstation.com",
-        ".playstation.net",
-        ".playstationnetwork.com",
-        ".sonyentertainmentnetwork.com"
       ]
     }
   ]

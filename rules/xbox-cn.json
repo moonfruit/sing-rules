@@ -1,9 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "rules": [
     {
-      "domain": "xboxlive.cn",
-      "domain_suffix": ".xboxlive.cn"
+      "domain_suffix": "xboxlive.cn"
     }
   ]
 }

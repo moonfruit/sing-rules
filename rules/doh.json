@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "rules": [
     {
       "domain": [
@@ -14,7 +14,6 @@
         "ca-yyz.doh.sb",
         "child.joindns4.eu",
         "child-noads.joindns4.eu",
-        "cloudflare-dns.com",
         "common.dot.dns.yandex.net",
         "dandelionsprout.asuscomm.com",
         "de-ber.doh.sb",
@@ -89,12 +88,10 @@
         "kaitain.restena.lu",
         "kids.ns.nwps.fi",
         "kr-sel.doh.sb",
-        "nextdns.io",
         "nl-ams.doh.sb",
         "noads.joindns4.eu",
         "odvr.nic.cz",
         "one.one.one.one",
-        "opendns.com",
         "ordns.he.net",
         "private.canadianshield.cira.ca",
         "protected.canadianshield.cira.ca",
@@ -123,9 +120,9 @@
         "zero.dns0.eu"
       ],
       "domain_suffix": [
-        ".cloudflare-dns.com",
-        ".nextdns.io",
-        ".opendns.com"
+        "cloudflare-dns.com",
+        "nextdns.io",
+        "opendns.com"
       ]
     }
   ]
