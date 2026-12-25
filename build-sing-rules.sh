@@ -49,6 +49,10 @@ echo "Extracted $(wc -l < "$BT_LIST") domains"
 "$BIN/clash-to-sing-rules.py" "$BT_LIST" fakeip-bypass.json
 "$BIN/clash-to-sing-rules.py" "$BT_LIST" direct.json
 
+# .exclude 按原始 JSON 行排除域名，所有合并和排除完成后才能精简。
+title "Optimize domain rules"
+"$BIN/optimize-rule-sets.py" ./*.json
+
 title "Compile sing rule sets"
 for JSON in *.json; do
     echo "Compiling $JSON"

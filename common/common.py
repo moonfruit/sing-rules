@@ -2,7 +2,7 @@ import functools
 import ipaddress
 import re
 import time
-from collections.abc import Callable, Collection, Iterable
+from collections.abc import Callable, Collection, Iterable, Mapping
 
 import tldextract
 
@@ -91,7 +91,7 @@ def compute_if_absent[K, V](d: dict[K, V], key: K, func: Callable[[], V]) -> V:
     return value
 
 
-def as_rule(rule: dict[str, Collection[str]]) -> Rule:
+def as_rule(rule: Mapping[str, Collection[str]]) -> Rule:
     return {key: as_sorted_list(key, values) for key, values in rule.items()}
 
 
@@ -134,6 +134,35 @@ def domain_parents(domain: str) -> list[str]:
     """domain 的所有真祖先（按标签边界逐级去掉最左标签），不含自身。"""
     parts = domain.split(".")
     return [".".join(parts[i:]) for i in range(1, len(parts))]
+
+
+def optimize_domains(rule: Mapping[str, RelaxedStrings]) -> Rule:
+    """只精简同一条规则内的域名，保留与关键词或正则重叠的条目。"""
+    result = dict(rule)
+    suffixes = as_set(rule.get("domain_suffix"))
+    if not suffixes:
+        return result
+
+    exact = as_set(rule.get("domain"))
+    cores = {suffix_core(s) for s in suffixes}
+
+    def covered_by_parent(domain: str) -> bool:
+        return any(parent in cores for parent in domain_parents(domain))
+
+    # 两种后缀都覆盖所有子域。仅当本身也能命中时，才使用无点后缀。
+    kept_suffixes = {
+        core if core in exact or core in suffixes else "." + core
+        for core in cores
+        if not covered_by_parent(core)
+    }
+    kept_exact = {d for d in exact if d not in cores and not covered_by_parent(d)}
+
+    result["domain_suffix"] = as_sorted_list("domain_suffix", kept_suffixes)
+    if kept_exact:
+        result["domain"] = as_sorted_list("domain", kept_exact)
+    else:
+        result.pop("domain", None)
+    return result
 
 
 def _domain_matcher(exclude_rules: list[Rule]):

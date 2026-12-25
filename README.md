@@ -2,6 +2,11 @@
 
 Based on [Loyalsoldier/v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat)
 
+`build-sing-rules.sh` 生成的 JSON 和 SRS 使用规则集格式 v2，需要 sing-box 1.10.0 或更高版本。
+完成所有合并和排除后，构建脚本会在每条规则内将 `domain: example.com` 和
+`domain_suffix: .example.com` 合并为 `domain_suffix: example.com`，并移除父域后缀已覆盖的子域。
+单独出现的带点后缀仍只匹配子域。仅被关键词或正则覆盖的域名会保留。
+
 订阅配置 `config/config.json` 中的 `natural` 声明该订阅参与的自然选择分组，
 可选值为 `AI`、`Claude`、`ChatGPT`，省略时不参与这三个分组。目前仅 Ash 参与这三个组，
 其中 Claude 组额外要求原始节点名称包含 `Max`。
