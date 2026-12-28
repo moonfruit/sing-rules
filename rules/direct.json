@@ -309,6 +309,7 @@
       ],
       "domain_suffix": [
         ".top",
+        ".wang",
         "004430.xyz",
         "0123456789nonexistent.com",
         "123cha.com",
@@ -380,7 +381,6 @@
         "localhost",
         "longbridgeapp.com",
         "longbridgehk.com",
-        "lovart.ai",
         "miot-spec.com",
         "miwifi.com",
         "mori-building.com",
