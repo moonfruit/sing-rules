@@ -12687,6 +12687,7 @@
         "institut-tibetain.org",
         "instituteofwar.org",
         "insuyo.xyz",
+        "int-azure-api.net",
         "intagram.com",
         "intagrm.com",
         "intc.com",
@@ -16536,6 +16537,7 @@
         "namethatpornad.com",
         "namu.wiki",
         "nan-net.com",
+        "nano.org",
         "nanopool.org",
         "nantobank.co.jp",
         "nanyang.com",
@@ -19819,6 +19821,7 @@
         "regiongold.com",
         "registerhulu.com",
         "registeridm.com",
+        "regprivate.ru",
         "reiporno.com",
         "relateiq.com",
         "religionnews.com",
@@ -21716,6 +21719,7 @@
         "starott.com",
         "starp2p.com",
         "starplus.com",
+        "starrails.com",
         "starship-ent.com",
         "starsze.icu",
         "start.com",
@@ -23599,6 +23603,7 @@
         "usvimosquito.com",
         "usvimosquitoproject.com",
         "utdstc.com",
+        "utopia.cool",
         "utopianpal.com",
         "uug22.com",
         "uug23.com",
@@ -24317,6 +24322,7 @@
         "vmwservices.com",
         "vmwxw.com",
         "vnanchoi.ca",
+        "vneshtbank.ru",
         "vnet.link",
         "vnware.net",
         "voa.gov",
@@ -25079,6 +25085,7 @@
         "windows.net",
         "windows.nl",
         "windows-int.net",
+        "windows-ppe.net",
         "windows8.hk",
         "windowsazure.com",
         "windowscommunity.net",
@@ -26964,7 +26971,8 @@
         "^chatgpt-async-webps-prod-\\S+-\\d+\\.webpubsub\\.azure\\.com$",
         "^epicgames-download\\d\\.akamaized\\.net$",
         "^ewcdn[0-9]+\\.nowe\\.com$",
-        "^hses[1-7]?\\.akamaized\\.net$"
+        "^hses[1-7]?\\.akamaized\\.net$",
+        "^productionresultssa\\d+\\.blob\\.core\\.windows\\.net$"
       ]
     }
   ]
